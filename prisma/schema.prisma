@@ -1,0 +1,48 @@
+generator client {
+  provider = "prisma-client-js"
+  // output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model users {
+  id        Int       @id @default(autoincrement())
+  admin     Boolean   @default(true)
+  lastName  String
+  firstName String
+  login     String    @unique
+  password  String
+  reviews   reviews[]
+  @@map("users")
+}
+
+model cities {
+  id          Int           @id @default(autoincrement())
+  title       String
+  restaurants restaurants[]
+  @@map("cities")
+}
+
+model restaurants {
+  id      Int       @id @default(autoincrement())
+  title   String
+  description   String
+  city_id Int
+  cities  cities    @relation(fields: [city_id], references: [id])
+  reviews reviews[]
+  @@map("restaurants")
+}
+
+model reviews {
+  id             Int         @id @default(autoincrement())
+  rating         Int
+  title          String
+  description    String
+  user_id        Int
+  restaurants_id Int
+  restaurants    restaurants @relation(fields: [restaurants_id], references: [id])
+  user           users        @relation(fields: [user_id], references: [id])
+  @@map("reviews")
+}
